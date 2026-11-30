@@ -3,24 +3,10 @@ revision = 3
 requires-python = ">=3.11"
 
 [options]
-exclude-newer = "2026-11-24T04:02:33Z"
+exclude-newer = "2026-11-29T23:43:40Z"
 
 [manifest]
-requirements = [
-    { name = "mdblocks-harness", directory = "../tools/harness/0.1.0" },
-    { name = "pyarrow", specifier = ">=16" },
-]
-
-[[package]]
-name = "mdblocks-harness"
-version = "0.1.0"
-source = { directory = "../tools/harness/0.1.0" }
-dependencies = [
-    { name = "pyarrow" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pyarrow", specifier = ">=16" }]
+requirements = [{ name = "pyarrow", specifier = ">=16" }]
 
 [[package]]
 name = "pyarrow"
@@ -81,9 +67,9 @@ wheels = [
 
 [mdb]
 format_version = 1
-deps_hash = "b3-1-ed3e7ba07d1d3f77166e5c0c17ef6599b11c45d591a671f282da10f58e2a6cf2"
-env_id = "env-452d3ac26cfad317cc288ac50b3952e228367fda56b82e4b071f493e20b0f558"
+deps_hash = "b3-1-b65b0bfb50a5a2b69f1bb2f5961fbcbb830d7405720ec4ddac682ca6f06130f1"
+env_id = "env-628484e1c6d317ae9fc52e3672fc232785c2d656df0985fc3d672b782f81db05"
 resolver = "uv 0.11.26"
-resolved_at = "2026-11-24T04:02:33.278Z"
+resolved_at = "2026-11-29T23:43:40.901Z"
 python = { version = "3.14.6", requires = ">=3.11" }
-exclude_newer = "2026-11-24T04:02:33Z"
+exclude_newer = "2026-11-29T23:43:40Z"
