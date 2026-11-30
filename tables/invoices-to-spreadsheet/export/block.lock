@@ -3,11 +3,10 @@ revision = 3
 requires-python = ">=3.11"
 
 [options]
-exclude-newer = "2026-11-20T18:07:45Z"
+exclude-newer = "2026-11-29T23:43:40Z"
 
 [manifest]
 requirements = [
-    { name = "mdblocks-harness", directory = "../tools/harness/0.1.0" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pyarrow", specifier = ">=16" },
 ]
@@ -20,17 +19,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/d3/38/af70d7ab1ae9d4da4
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c1/8b/5fe2cc11fee489817272089c4203e679c63b570a5aaeb18d852ae3cbba6a/et_xmlfile-2.0.0-py3-none-any.whl", hash = "sha256:7a91720bc756843502c3b7504c77b8fe44217c85c537d85037f0f536151b2caa", size = 18059, upload-time = "2024-10-25T17:25:39.051Z" },
 ]
-
-[[package]]
-name = "mdblocks-harness"
-version = "0.1.0"
-source = { directory = "../tools/harness/0.1.0" }
-dependencies = [
-    { name = "pyarrow" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "pyarrow", specifier = ">=16" }]
 
 [[package]]
 name = "openpyxl"
@@ -103,9 +91,9 @@ wheels = [
 
 [mdb]
 format_version = 1
-deps_hash = "b3-1-8f2466f992c0fa82cea32c8dfffebedd41ea29ba2d2be09b1ed57e42a8f2fc6a"
-env_id = "env-b9bfbf46dc76273aae3f22918d0be7e9745471553e714f843da3326304373b05"
+deps_hash = "b3-1-d042f0cbe7b96ea88a5692d8fb6026f0c558da8c5ed74fc220772fcaa8db828b"
+env_id = "env-01a65dd6249d88a072927bbba5ab2b7f6e0b2cc142df065d9d266bf3be5451a9"
 resolver = "uv 0.11.26"
-resolved_at = "2026-11-20T18:07:46.173Z"
+resolved_at = "2026-11-29T23:43:40.758Z"
 python = { version = "3.14.6", requires = ">=3.11" }
-exclude_newer = "2026-11-20T18:07:45Z"
+exclude_newer = "2026-11-29T23:43:40Z"
