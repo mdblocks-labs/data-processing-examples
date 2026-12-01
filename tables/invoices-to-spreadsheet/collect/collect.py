@@ -17,8 +17,8 @@ def run(folder, documents):
     """
     source = Path(folder).expanduser()
     if not source.is_absolute():
-        # The working directory is this block's folder; its parent is the workflow.
-        source = Path.cwd().parent / source
+        # Relative to the workflow folder, this block folder's parent.
+        source = Path(__file__).resolve().parent.parent / source
     if not source.is_dir():
         raise FileNotFoundError(f"folder not found: {source}")
     found = 0
