@@ -18,13 +18,13 @@ mdb run tables/invoices-to-spreadsheet --preset tables/invoices-to-spreadsheet/p
 mdb run reports/campaign-performance --preset reports/campaign-performance/presets/period-1.yaml
 ```
 
-Payout reconciliation is its own project, because it keeps the months you sign off in a
-dataset. Seed the dataset once in its folder, then run it there:
+Payout reconciliation keeps the months you sign off in a dataset of the `tables`
+project. Seed the dataset once there, then run it:
 
 ```sh
-cd tables/payout-reconciliation
+cd tables
 mdb data init approved_totals --empty
-mdb run . --preset presets/period-1.yaml
+mdb run payout-reconciliation --preset payout-reconciliation/presets/period-1.yaml
 ```
 
 In your own project, copy it to a folder at the project's top level, in a project whose
