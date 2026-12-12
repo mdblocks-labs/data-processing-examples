@@ -72,12 +72,12 @@ To see the report, open the folder in `mdb ui` and pick the Site tab.
 
 A built site carries the run history of the project it is built from, so
 give each client their own project before you send one a copy: a folder with
-an `mdblocks.toml`, a copy of this workflow and that client's preset. Then
+an `.mdblocks/project.toml`, a copy of this workflow and that client's preset. Then
 build the dated copy after their run:
 
 ```sh
-mkdir -p clients/harbor-lane && cd clients/harbor-lane
-printf '[project]\nid = "harbor-lane"\n' > mdblocks.toml
+mkdir -p clients/harbor-lane/.mdblocks && cd clients/harbor-lane
+printf '[project]\nid = "harbor-lane"\n' > .mdblocks/project.toml
 cp -R ../../reports/campaign-performance campaign-performance
 mdb run campaign-performance --preset campaign-performance/presets/harbor-lane.yaml
 mdb site build campaign-performance -o sites/2026-11-22

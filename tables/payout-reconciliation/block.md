@@ -49,7 +49,7 @@ month, its checksum, who approved it and the month's totals. A month stays
 there after its exports leave the folder, and a month approved again after a
 correction gets a second row; its last row is current. The site shows such a
 month's last recorded approval when a run finds no rows for it. A run that approves
-nothing new adds nothing. The dataset lives in this folder's `.mdb/`, not in
+nothing new adds nothing. The dataset lives in this folder's `.mdblocks/local/`, not in
 git.
 
 ```mdb-wire
@@ -119,7 +119,7 @@ folder shows its last recorded approval from the dataset. A copy built with
 
 To use your own exports, copy this folder once per merchant, since its
 dataset holds one merchant's approvals. Copy only the tracked files: leave
-out `.mdb/`, which holds the samples' runs and dataset, and run
+out `.mdblocks/local/`, which holds the samples' runs and dataset, and run
 `mdb data init approved_totals --empty` in the copy. There, put the exports
 and a `merchant.json` like the samples' in a folder, set `folder` in a preset,
 and edit the headers in `sources.json` to match your exports.
