@@ -3,9 +3,9 @@
 # workflow folder.
 in:
   sources: ../sources.json
-  history: dataset://approved_totals@main
+  history: dataset://approved_totals
 params:
   folder: samples/period-2
 runner: local
 out:
-  new_approvals: dataset://approved_totals@main
+  new_approvals: dataset://approved_totals
