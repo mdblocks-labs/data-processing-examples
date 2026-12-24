@@ -10,8 +10,8 @@ Each example is one workflow you can run, read and copy, in its domain's folder.
 
 ## Try one
 
-You need [mdBlocks](https://mdblocks.com) and [uv](https://docs.astral.sh/uv/). From the
-repository root:
+You need [mdBlocks](https://mdblocks.com) 0.1.22 or later and
+[uv](https://docs.astral.sh/uv/). From the repository root:
 
 ```sh
 mdb run tables/invoices-to-spreadsheet --preset tables/invoices-to-spreadsheet/presets/samples.yaml
@@ -27,8 +27,9 @@ mdb data init approved_totals --empty
 mdb run payout-reconciliation --preset payout-reconciliation/presets/period-1.yaml
 ```
 
-In your own project, copy it to a folder at the project's top level, in a project whose
-root folder has no `block.md`, and run the same two commands inside the copy.
+In your own project, whose root folder must have no `block.md`, copy
+`tables/payout-reconciliation/` to the project's top level and `tables/data/approved_totals/`
+into its `data/` folder, and run the same two commands from the project's folder.
 
 The samples are invented. Each workflow's `block.md` explains what it does, what it
 promises and how to use your own files.

@@ -44,12 +44,12 @@ step after that is cached: replace one export and only that file is decoded
 again. A row that can't be used is listed under review, never guessed.
 
 Each approval is also kept in the `approved_totals` dataset
-([`data/approved_totals/`](data/approved_totals/dataset.md)): one row with the
+([`data/approved_totals/`](../data/approved_totals/dataset.md)): one row with the
 month, its checksum, who approved it and the month's totals. A month stays
 there after its exports leave the folder, and a month approved again after a
 correction gets a second row; its last row is current. The site shows such a
 month's last recorded approval when a run finds no rows for it. A run that approves
-nothing new adds nothing. The dataset lives in this folder's `.mdblocks/local/`, not in
+nothing new adds nothing. The dataset lives in the project's `.mdblocks/local/`, not in
 git.
 
 ```mdb-wire
@@ -78,7 +78,8 @@ record.rows -> @out.new_approvals
 
 ## Try it
 
-This folder is its own project. Seed the dataset once, then run each period:
+The folder above this one is its project. Seed the dataset once, then run each
+period:
 
 ```sh
 cd tables/payout-reconciliation
@@ -117,7 +118,7 @@ how many payouts and deposits are open. A month whose exports have left the
 folder shows its last recorded approval from the dataset. A copy built with
 `mdb site build` carries no row, ID, unapproved amount or checksum.
 
-To use your own exports, copy this folder once per merchant, since its
+To use your own exports, copy the project folder once per merchant, since its
 dataset holds one merchant's approvals. Copy only the tracked files: leave
 out `.mdblocks/local/`, which holds the samples' runs and dataset, and run
 `mdb data init approved_totals --empty` in the copy. There, put the exports
