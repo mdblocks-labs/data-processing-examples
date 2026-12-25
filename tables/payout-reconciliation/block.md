@@ -43,8 +43,8 @@ date until a new line is added. The folder is read on every run, and every
 step after that is cached: replace one export and only that file is decoded
 again. A row that can't be used is listed under review, never guessed.
 
-Each approval is also kept in the `approved_totals` dataset
-([`data/approved_totals/`](../data/approved_totals/dataset.md)): one row with the
+Each approval is also kept in the `approved_totals` dataset, declared in the
+project's `data/approved_totals/dataset.md`: one row with the
 month, its checksum, who approved it and the month's totals. A month stays
 there after its exports leave the folder, and a month approved again after a
 correction gets a second row; its last row is current. The site shows such a
@@ -78,11 +78,9 @@ record.rows -> @out.new_approvals
 
 ## Try it
 
-The folder above this one is its project. Seed the dataset once, then run each
-period:
+Seed the project's dataset once, then run each period from this folder:
 
 ```sh
-cd tables/payout-reconciliation
 mdb data init approved_totals --empty
 mdb run . --preset presets/period-1.yaml
 mdb run . --preset presets/period-2.yaml
@@ -118,9 +116,15 @@ how many payouts and deposits are open. A month whose exports have left the
 folder shows its last recorded approval from the dataset. A copy built with
 `mdb site build` carries no row, ID, unapproved amount or checksum.
 
-To use your own exports, copy the project folder once per merchant, since its
-dataset holds one merchant's approvals. Copy only the tracked files: leave
-out `.mdblocks/local/`, which holds the samples' runs and dataset, and run
-`mdb data init approved_totals --empty` in the copy. There, put the exports
-and a `merchant.json` like the samples' in a folder, set `folder` in a preset,
-and edit the headers in `sources.json` to match your exports.
+To use your own exports, give each merchant its own project, since the
+dataset holds one merchant's approvals. In a new project's folder, get the
+workflow with its dataset and seed it:
+
+```sh
+mdb get hub:mdblocks/data-processing-examples/tables/payout-reconciliation
+mdb data init approved_totals --empty
+```
+
+There, put the exports and a `merchant.json` like the samples' in a folder,
+set `folder` in a preset, and edit the headers in `sources.json` to match your
+exports.

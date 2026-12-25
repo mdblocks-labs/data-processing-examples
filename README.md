@@ -18,18 +18,22 @@ mdb run tables/invoices-to-spreadsheet --preset tables/invoices-to-spreadsheet/p
 mdb run reports/campaign-performance --preset reports/campaign-performance/presets/period-1.yaml
 ```
 
-Payout reconciliation keeps the months you sign off in a dataset of the `tables`
-project. Seed the dataset once there, then run it:
+Payout reconciliation keeps the months you sign off in a dataset. Seed the
+dataset once, then run it:
 
 ```sh
-cd tables
+mdb data init approved_totals --empty
+mdb run tables/payout-reconciliation --preset tables/payout-reconciliation/presets/period-1.yaml
+```
+
+To use an example in your own project, get it from the project's folder. Payout
+reconciliation brings its dataset's declaration with it:
+
+```sh
+mdb get hub:mdblocks/data-processing-examples/tables/payout-reconciliation
 mdb data init approved_totals --empty
 mdb run payout-reconciliation --preset payout-reconciliation/presets/period-1.yaml
 ```
-
-In your own project, whose root folder must have no `block.md`, copy
-`tables/payout-reconciliation/` to the project's top level and `tables/data/approved_totals/`
-into its `data/` folder, and run the same two commands from the project's folder.
 
 The samples are invented. Each workflow's `block.md` explains what it does, what it
 promises and how to use your own files.
