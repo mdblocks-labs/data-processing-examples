@@ -89,5 +89,5 @@ in `sources.json` to match your tools. Keep each report for next week, from
 the client's project:
 
 ```sh
-cp "$(mdb runs show latest --workflow campaign-performance --block report --port report --path)" <client folder>/previous-report.json
+cp "$(mdb runs show latest --block report --port report --object-path)" <client folder>/previous-report.json
 ```
