@@ -100,15 +100,15 @@ tab shows each month's status, and the `report` output has every row. Save
 the two CSV files from the latest run:
 
 ```sh
-cp "$(mdb runs show latest --block export --port exceptions --path)" exceptions.csv
-cp "$(mdb runs show latest --block export --port evidence --path)" evidence.csv
+cp "$(mdb runs show latest --block export --port exceptions --object-path)" exceptions.csv
+cp "$(mdb runs show latest --block export --port evidence --object-path)" evidence.csv
 ```
 
 Each month's status and evidence checksum, to copy into `approvals.csv`:
 
 ```sh
 python3 -c 'import json, sys; [print(m["month"], m["status"], m["checksum"]) for m in json.load(open(sys.argv[1]))["months"]]' \
-  "$(mdb runs show latest --block reconcile --port report --path)"
+  "$(mdb runs show latest --block reconcile --port report --object-path)"
 ```
 
 The site shows totals only for approved months, and for any other month only
