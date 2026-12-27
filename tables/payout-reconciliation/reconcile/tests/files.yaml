@@ -1,5 +1,6 @@
 # A file that couldn't be decoded, one whose headers match no source, one that matches
-# two, and one with a mapped header twice are listed and left out.
+# two, one short of a header, named with its closest source, and one with a mapped
+# header twice are listed and left out.
 mdblocks: 1
 given:
   files:
@@ -30,6 +31,12 @@ given:
       header: [Transaction, Posted, Amount, Description]
       rows:
       - [T1, '2026-10-02', '8.00', DEPOSIT]
+      error: null
+  - - file: renamed.csv
+      sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      header: [Transaction, Posted, Value, Description]
+      rows:
+      - [T2, '2026-10-03', '9.00', DEPOSIT]
       error: null
   sources: '@sources.json'
   merchant:
@@ -106,6 +113,13 @@ expect:
       first: null
       last: null
       total: 0
+    - file: renamed.csv
+      sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      source: null
+      rows: 0
+      first: null
+      last: null
+      total: 0
     - file: two-amounts.csv
       sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
       source: card_orders
@@ -123,6 +137,9 @@ expect:
     - file: notes.csv
       row: null
       problem: its headers match no source in sources.json; row 2 left out
+    - file: renamed.csv
+      row: null
+      problem: its headers match no source in sources.json; closest is bank, which also needs 'Amount'; row 2 left out
     - file: two-amounts.csv
       row: null
       problem: has more than one 'Amount' column; row 2 left out

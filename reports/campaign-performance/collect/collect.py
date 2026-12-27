@@ -30,10 +30,11 @@ def run(folder, exports):
         shutil.copyfile(path, target)
         found += 1
     if not found:
-        raise FileNotFoundError(f"no CSV files in {source}")
+        raise FileNotFoundError(f"no CSV files in {source}; save a workbook's sheet as CSV first")
     client = source / "client.json"
     if not client.is_file():
-        raise FileNotFoundError(f"client.json not found in {source}")
+        raise FileNotFoundError(f"client.json not found in {source}; copy the one in samples/alder-pine/period-1 "
+                                "there and change its name, currency and target")
     previous = source / "previous-report.json"
     if previous.is_symlink() and not previous.exists():
         raise FileNotFoundError(f"previous-report.json can't be read: {previous} points to a missing file")
@@ -47,12 +48,12 @@ def run(folder, exports):
 
 
 def csv_files(source):
-    """Every CSV under `source`, skipping any `.mdb` store; a folder that can't
+    """Every CSV under `source`, skipping any `.mdblocks` folder; a folder that can't
     be listed stops the run."""
     def fail(error):
         raise PermissionError(f"folder not readable: {error.filename}") from error
     for root, dirs, names in os.walk(source, onerror=fail):
-        dirs[:] = [d for d in dirs if d != ".mdb"]
+        dirs[:] = [d for d in dirs if d != ".mdblocks"]
         for name in names:
             path = Path(root) / name
             # stat() raises when a file can't be reached; is_file() would say False.

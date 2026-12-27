@@ -32,13 +32,13 @@ def run(folder, documents):
 
 
 def files(source):
-    """Every PDF and image under `source`, skipping any `.mdb` store; a folder
+    """Every PDF and image under `source`, skipping any `.mdblocks` folder; a folder
     that can't be listed stops the run."""
     def fail(error):
         raise PermissionError(f"folder not readable: {error.filename}") from error
     for root, dirs, names in os.walk(source, onerror=fail):
-        # A project's `.mdb` store holds copies from earlier runs.
-        dirs[:] = [d for d in dirs if d != ".mdb"]
+        # A project's `.mdblocks` folder holds copies from earlier runs.
+        dirs[:] = [d for d in dirs if d != ".mdblocks"]
         for name in names:
             path = Path(root) / name
             # stat() raises when a document can't be reached; is_file() would say False.

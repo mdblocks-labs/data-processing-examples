@@ -21,7 +21,7 @@ card:
   field: Data processing / Tables / Reconciliation
 ---
 
-# payout-reconciliation
+# Payout reconciliation
 
 **Which deposits still need investigating, and which months can be signed
 off?** Put a merchant's order, refund, fee and bank exports in one folder, as
@@ -30,9 +30,9 @@ processor payout to its bank deposit, month by month, and lists what is still
 open: a deposit with another amount, a payout with no deposit, a deposit no
 payout explains, and anything with two candidates.
 
-[`sources.json`](sources.json) says which headers each export has, how it
-writes dates, which processor it belongs to, and whether it writes refunds
-and fees as positive numbers. The folder's `merchant.json` names the
+`sources.json` says which headers each export has, how it writes dates, which
+processor it belongs to, and whether it writes refunds and fees as positive
+numbers. The folder's `merchant.json` names the
 merchant, its currency and `match_days`, how many days a deposit may land
 after its payout. Nothing is fetched and nothing leaves the machine.
 
@@ -43,8 +43,8 @@ date until a new line is added. The folder is read on every run, and every
 step after that is cached: replace one export and only that file is decoded
 again. A row that can't be used is listed under review, never guessed.
 
-Each approval is also kept in the `approved_totals` dataset, declared in the
-project's `data/approved_totals/dataset.md`: one row with the
+Each approval is also kept in the `approved_totals` dataset
+(`data/approved_totals/dataset.md` in the project): one row with the
 month, its checksum, who approved it and the month's totals. A month stays
 there after its exports leave the folder, and a month approved again after a
 correction gets a second row; its last row is current. The site shows such a
@@ -78,7 +78,15 @@ record.rows -> @out.new_approvals
 
 ## Try it
 
-Seed the project's dataset once, then run each period from this folder:
+The first preset, `default`, needs no setup and keeps no approvals. From this
+folder:
+
+```sh
+mdb run . --preset presets/default.yaml
+```
+
+The other two keep each approved month in the dataset. Seed the
+project's dataset once, then run each period:
 
 ```sh
 mdb data init approved_totals --empty
@@ -86,11 +94,11 @@ mdb run . --preset presets/period-1.yaml
 mdb run . --preset presets/period-2.yaml
 ```
 
-The [samples](samples/) are invented exports for Lantern & Loom Candle Co.,
-which sells through a card processor and a marketplace. Period 1 is the
-exports pulled on 2 November: a card deposit short by a fee, a marketplace
-settlement whose refunds export is missing a refund, a deposit no payout
-explains, and a card payout still in transit. Period 2 is three weeks later,
+The samples are invented exports for Lantern & Loom Candle Co., which sells
+through a card processor and a marketplace. Period 1 is the exports pulled on 2
+November, which `default` reads too: a card deposit short by a fee, a
+marketplace settlement whose refunds export is missing a refund, a deposit no
+payout explains, and a card payout still in transit. Period 2 is three weeks later,
 with the refunds export corrected and October approved: period 1 adds nothing
 to the dataset, and period 2 adds October's row. See it with
 `mdb data head approved_totals`.
@@ -116,15 +124,37 @@ how many payouts and deposits are open. A month whose exports have left the
 folder shows its last recorded approval from the dataset. A copy built with
 `mdb site build` carries no row, ID, unapproved amount or checksum.
 
-To use your own exports, give each merchant its own project, since the
-dataset holds one merchant's approvals. In a new project's folder, get the
-workflow with its dataset and seed it:
+## Use your own exports
+
+1. Put the merchant's exports in one folder as CSV files. Save an Excel sheet as
+   CSV first.
+2. Copy `merchant.json` from `samples/period-1` into the folder, and change the
+   name, the currency and `match_days`.
+3. Check the headers. Each export needs the ones in this table, in any order,
+   and may have others. When yours differ, rename them in the export, or change
+   `sources.json` once to your export's headers, date format and signs.
+4. Press **Run**, set `folder` to the folder's full path, and run.
+
+| Export | Headers | Dates look like |
+|---|---|---|
+| Card charges | Charge ID, Created, Amount, Currency, Payout ID, Payout Date | 2026-10-05 |
+| Card refunds | Refund ID, then as charges, with negative amounts | 2026-10-05 |
+| Card fees | Fee ID, then as charges, with negative amounts | 2026-10-05 |
+| Marketplace orders | Order Number, Order Date, Item Total, Settlement ID, Settlement Date | 10/05/2026 |
+| Marketplace returns | Return Number, Return Date, Refund Amount, Settlement ID, Settlement Date | 10/05/2026 |
+| Marketplace fees | Fee Reference, Fee Date, Fee Amount, Settlement ID, Settlement Date | 10/05/2026 |
+| Bank | Transaction ID, Posted Date, Amount, Description | 2026-10-05 |
+
+The `exceptions` output lists every deposit and payout still open. Read `review` in
+the `report` output too: an export left out is named there with the header it lacks.
+
+To keep approvals, give each merchant its own project, since the dataset holds
+one merchant's approvals. In a new project's folder, get the workflow with its
+dataset and seed it:
 
 ```sh
 mdb get hub:mdblocks/data-processing-examples/tables/payout-reconciliation
 mdb data init approved_totals --empty
 ```
 
-There, put the exports and a `merchant.json` like the samples' in a folder,
-set `folder` in a preset, and edit the headers in `sources.json` to match your
-exports.
+There, set `folder` in `presets/period-1.yaml` and run that preset.

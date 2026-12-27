@@ -18,7 +18,7 @@ code:
 # collect
 
 Copies the CSV files in `folder` into `exports`, keeping their paths below
-it, and skips any `.mdb` folder. Outputs the folder's `client.json`, and the text of
+it, and skips any `.mdblocks` folder. Outputs the folder's `client.json`, and the text of
 its `previous-report.json` when there is one (`null` when not). A relative
 `folder` is read from the workflow's own folder. It is an `io` step because
 it reads files no port declares, so it runs every time; the steps after it

@@ -10,30 +10,23 @@ Each example is one workflow you can run, read and copy, in its domain's folder.
 
 ## Try one
 
-You need [mdBlocks](https://mdblocks.com) 0.1.22 or later and
-[uv](https://docs.astral.sh/uv/). From the repository root:
+You need [mdBlocks](https://mdblocks.com) 0.1.22 or later. From the repository root:
 
 ```sh
 mdb run tables/invoices-to-spreadsheet --preset tables/invoices-to-spreadsheet/presets/samples.yaml
 mdb run reports/campaign-performance --preset reports/campaign-performance/presets/period-1.yaml
+mdb run tables/payout-reconciliation --preset tables/payout-reconciliation/presets/default.yaml
 ```
 
-Payout reconciliation keeps the months you sign off in a dataset. Seed the
-dataset once, then run it:
-
-```sh
-mdb data init approved_totals --empty
-mdb run tables/payout-reconciliation --preset tables/payout-reconciliation/presets/period-1.yaml
-```
-
-To use an example in your own project, get it from the project's folder. Payout
-reconciliation brings its dataset's declaration with it:
+To use an example in your own project, get it from the project's folder:
 
 ```sh
 mdb get hub:mdblocks/data-processing-examples/tables/payout-reconciliation
-mdb data init approved_totals --empty
-mdb run payout-reconciliation --preset payout-reconciliation/presets/period-1.yaml
+mdb run payout-reconciliation --preset payout-reconciliation/presets/default.yaml
 ```
+
+Payout reconciliation can also keep the months you sign off in a dataset, which
+comes with it. Its `block.md` says how.
 
 The samples are invented. Each workflow's `block.md` explains what it does, what it
 promises and how to use your own files.

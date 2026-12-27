@@ -1,0 +1,10 @@
+# Lantern & Loom Candle Co., the exports pulled on 2026-11-02, with nothing to set up first:
+# `history` is an empty table, and no approved month is kept in the project's dataset.
+# Paths in `in:` resolve against this file's directory; `folder` is read from the
+# workflow folder.
+in:
+  sources: ../sources.json
+  history: ../samples/no-approvals.csv
+params:
+  folder: samples/period-1
+runner: local

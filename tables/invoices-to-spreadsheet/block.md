@@ -19,11 +19,11 @@ card:
   field: Data processing / Tables / Extraction
 ---
 
-# invoices-to-spreadsheet
+# Invoices to spreadsheet
 
 **Turn a folder of invoices, PDFs or scans, into one spreadsheet.** Each file
 is read once: a digital PDF from its text layer, a scan or photo by OCR on your
-own machine. Then the fields in [`schema.json`](schema.json) are pulled out by
+own machine. Then the fields in `schema.json` are pulled out by
 pattern. You get a table of invoices, a table of line items, a review table and
 an Excel workbook holding all three.
 
@@ -66,11 +66,22 @@ export.workbook -> @out.workbook
 mdb run tables/invoices-to-spreadsheet --preset tables/invoices-to-spreadsheet/presets/samples.yaml
 ```
 
-The [samples](samples/) are nine invented invoices: six digital PDFs, two scans
-and a phone photo. One has a total that doesn't add up, so it lands in
-`review`. To use your own, set the `folder` param to your folder (under
-`params:` in a preset) and, if your invoices use other labels, edit the
-patterns in `schema.json`.
+The samples are nine invented invoices: six digital PDFs, two scans and a phone
+photo. Two land in `review`: one whose total doesn't add up, and one scan on
+which OCR misses a quantity. The first run downloads the Python packages, which
+take about 450 MB of disk. No AI account is needed.
+
+## Use your own invoices
+
+Press **Run**, set `folder` to your folder's full path, and run. Invoices with the
+samples' labels work as they are: `Invoice No` or `Invoice Number`, `Invoice Date`, a
+table headed `Description`, quantity, unit price and amount, then `Subtotal`, `Tax:`
+and `Total`. Quantities must be whole numbers and amounts written as `1,250.00`.
+
+An invoice with other labels lands in `review` with what wasn't found. To read
+it, change the patterns in `schema.json`, which are regular expressions, or ask a
+coding agent to. A date written only in numbers, such as `12/05/2026`, lands there too, since
+it can be May or December: add `%m/%d/%Y` or `%d/%m/%Y` to `date_formats`.
 
 To see the results, open the folder in `mdb ui` and pick the Site tab, or
 build a static copy with `mdb site build tables/invoices-to-spreadsheet -o out`. The

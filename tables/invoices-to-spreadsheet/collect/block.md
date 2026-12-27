@@ -16,7 +16,7 @@ code:
 # collect
 
 Copies the PDFs and images in `folder` into `documents`, keeping their paths
-below it. It skips any `.mdb` folder, where a project keeps copies from
+below it. It skips any `.mdblocks` folder, where a project keeps copies from
 earlier runs. A relative `folder` is read from the workflow's own folder. It
 is an `io` step because it reads files no port declares, so it runs every
 time; the steps after it are cached by each file's content, so an unchanged

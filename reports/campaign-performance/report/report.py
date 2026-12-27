@@ -228,7 +228,7 @@ class Book:
         header = [h.strip() for h in doc["header"]]
         matches = [s for s, src in sources.items() if all(h in header for h in headers(src))]
         if len(matches) != 1:
-            self.problem(name, None, "its headers match no source in sources.json" if not matches
+            self.problem(name, None, f"its headers match no source in sources.json{closest(header, sources)}" if not matches
                          else f"its headers match {' and '.join(matches)}; make one source's headers differ")
             return
         source_name = matches[0]
@@ -415,6 +415,18 @@ class Book:
 
 def headers(source):
     return list(source["columns"].values())
+
+
+def closest(header, sources):
+    """The source with most of its headers in `header`, and those missing; "" when none has over half."""
+    def found(source):
+        wanted = headers(source)
+        return sum(h in header for h in wanted) / len(wanted)
+    name = max(sources, key=lambda s: found(sources[s]))
+    if found(sources[name]) <= 0.5:
+        return ""
+    missing = ", ".join(repr(h) for h in headers(sources[name]) if h not in header)
+    return f"; closest is {name}, which also needs {missing}"
 
 
 def parse_row(kind, source, raw):
