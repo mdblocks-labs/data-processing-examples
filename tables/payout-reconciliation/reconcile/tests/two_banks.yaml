@@ -1,0 +1,59 @@
+# One of two bank sources with no file neither stops the run nor is listed: the review
+# names missing orders, refunds and fees only.
+mdblocks: 1
+given:
+  files:
+  - - file: bank.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Transaction
+      - Posted
+      - Amount
+      - Description
+      rows: []
+      error: null
+  sources:
+    bank:
+      kind: bank
+      columns:
+        id: Transaction
+        date: Posted
+        amount: Amount
+        description: Description
+      date_format: '%Y-%m-%d'
+    savings:
+      kind: bank
+      columns:
+        id: Reference
+        date: Posted
+        amount: Amount
+        description: Description
+      date_format: '%Y-%m-%d'
+  merchant:
+    name: Test Co
+    currency: USD
+    match_days: 3
+  approvals: null
+expect:
+  report:
+    merchant: Test Co
+    currency: USD
+    match_days: 3
+    bank_through: null
+    months: []
+    payouts: []
+    evidence: []
+    files:
+    - file: bank.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      source: bank
+      rows: 0
+      first: null
+      last: null
+      total: 0
+    review: []
+  summary:
+    merchant: Test Co
+    currency: USD
+    bank_through: null
+    months: []

@@ -249,6 +249,8 @@ class Book:
             self.problem(name, None, "its headers match no source in sources.json"
                          + (f"; {lacks(header, near, sources)}" if near else "") if not matches
                          else f"its headers match {' and '.join(matches)}; make one source's headers differ")
+            for match in matches if doc["rows"] else []:
+                self.unusable.setdefault(sources[match]["kind"], f"{name} has the headers of {' and '.join(matches)}")
             return
         source_name = matches[0]
         source = sources[source_name]

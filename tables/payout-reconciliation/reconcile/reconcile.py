@@ -290,7 +290,7 @@ class Book:
             raise ValueError(" ".join(said + unread) + " Add the file, rename the column in the export, or write "
                              "the export's own header in sources.json, then run again.")
         left_out = [f"{name} ({src['processor']} payouts leave out their {src['kind']})"
-                    for name, src in sources.items() if name not in self.matched]
+                    for name, src in sources.items() if name not in self.matched and src["kind"] != "bank"]
         if left_out:
             self.problem(None, None, f"no file in the folder has the headers of {', '.join(left_out)}")
 
