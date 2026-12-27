@@ -1,6 +1,7 @@
 # A file that couldn't be decoded, one whose headers match no source and one that
-# matches two are listed, a file short of one header with its closest source, and one with a mapped header twice is left out. Meta has no
-# file and the CRM no usable row: both stale.
+# matches two are listed, a file short of one header with its closest source, and
+# one with a mapped header twice is left out. Meta has no file and the CRM no usable
+# row: both stale, and the report is still made.
 mdblocks: 1
 given:
   files:
@@ -192,8 +193,8 @@ expect:
       problem: its headers match no source in sources.json
     - file: renamed.csv
       row: null
-      problem: its headers match no source in sources.json; closest is sales, which also needs 'Revenue'
+      problem: its headers match no source in sources.json; as sales it lacks 'Revenue'
     - file: two-costs.csv
       row: null
       problem: has more than one 'Cost' column; left out
-    checksum: 806ae33b8df1a6b7e6d0dffe17d6a0ea4466d59ec9588c35ae1155ea49171fab
+    checksum: d7bd400d9e4ac3436b2cefe8d92fe584f0ba35544e582766616c4df36d58f56b

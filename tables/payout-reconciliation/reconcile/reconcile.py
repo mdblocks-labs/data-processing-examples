@@ -175,15 +175,16 @@ def parse_date(text, fmt):
 
 
 def closest(header, sources):
-    """The source with most of its headers in `header`, and those missing; "" when none has over half."""
-    def found(source):
-        wanted = list(source["columns"].values())
-        return sum(h in header for h in wanted) / len(wanted)
-    name = max(sources, key=lambda s: found(sources[s]))
-    if found(sources[name]) <= 0.5:
+    """The sources with most of their headers in `header` and those each lacks, more than one
+    on a tie; "" when none has over half."""
+    found = {name: sum(h in header for h in s["columns"].values()) / len(s["columns"])
+             for name, s in sources.items()}
+    best = max(found.values())
+    if best <= 0.5:
         return ""
-    missing = ", ".join(repr(h) for h in sources[name]["columns"].values() if h not in header)
-    return f"; closest is {name}, which also needs {missing}"
+    return "; " + ", ".join(
+        f"as {name} it lacks {', '.join(repr(h) for h in s['columns'].values() if h not in header)}"
+        for name, s in sources.items() if found[name] == best)
 
 
 class Book:

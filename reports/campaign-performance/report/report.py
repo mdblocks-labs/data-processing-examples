@@ -34,6 +34,8 @@ KINDS = {
     "rates": {"columns": ("date", "currency", "rate"), "key": ("date", "currency"), "total": None},
 }
 MONEY_KINDS = ("spend", "sales")
+# Without a file of each, every campaign would read as a loss or as free.
+NEEDED = {"spend": "ad spend", "leads": "CRM leads", "sales": "sales"}
 
 
 def run(files, sources, client, previous, week_ending):
@@ -55,6 +57,7 @@ def run(files, sources, client, previous, week_ending):
     book = Book(client["currency"], client["target"])
     for doc in records:
         book.add_file(doc, sources)
+    book.check_kinds(sources)
     book.dedupe()
 
     current = book.period(end)
@@ -211,6 +214,8 @@ class Book:
         self.files = []     # per file: {file, sha256, source}
         self.problems = []
         self.rates = {}     # currency -> ([dates], [rates])
+        self.kinds = set()  # the kinds whose headers some file has
+        self.unmatched = []  # (file, header) of each file that matches no source
         self._noted = set()
 
     def problem(self, file, row, text):
@@ -227,8 +232,13 @@ class Book:
             return
         header = [h.strip() for h in doc["header"]]
         matches = [s for s, src in sources.items() if all(h in header for h in headers(src))]
+        self.kinds |= {sources[s]["kind"] for s in matches}
+        if not matches:
+            self.unmatched.append((name, header))
         if len(matches) != 1:
-            self.problem(name, None, f"its headers match no source in sources.json{closest(header, sources)}" if not matches
+            near = closest(header, sources)
+            self.problem(name, None, "its headers match no source in sources.json"
+                         + (f"; {lacks(header, near, sources)}" if near else "") if not matches
                          else f"its headers match {' and '.join(matches)}; make one source's headers differ")
             return
         source_name = matches[0]
@@ -256,6 +266,32 @@ class Book:
             row.update(file=name, row=number, source=source_name)
             rows.append(row)
             parsed.append(row)
+
+    def check_kinds(self, sources):
+        """Stops the run when no file has the headers of any source of a needed kind."""
+        said = []
+        for kind, words in NEEDED.items():
+            if kind in self.kinds:
+                continue
+            of_kind = {name: src for name, src in sources.items() if src["kind"] == kind}
+            if not of_kind:
+                said.append(f"sources.json has no source of the kind {kind!r}, so there are no {words} to read.")
+                continue
+            file, header = max(self.unmatched, key=lambda f: max(share(f[1], s) for s in of_kind.values()),
+                               default=(None, []))
+            near = closest(header, of_kind)
+            if near:
+                used = {h for name in near for h in headers(of_kind[name])}
+                extra = quoted(h for h in header if h and h not in used)
+                said.append(f"No file has the columns for {words}. The closest is {file}: "
+                            f"{lacks(header, near, of_kind)}" + (f"; it has {extra} instead" if extra else "") + ".")
+            else:
+                said.append(f"No file has the columns for {words}, which are "
+                            + "; or ".join(quoted(headers(src)) for src in of_kind.values()) + ".")
+        if said:
+            unread = [f"{p['file']} was {p['problem']}." for p in self.problems if p["problem"].startswith("not read")]
+            raise ValueError(" ".join(said + unread) + " Add the file, rename the column in the export, or write "
+                             "the export's own header in sources.json, then run again.")
 
     def dedupe(self):
         """A key found in several files of a source counts from the file whose path sorts
@@ -417,16 +453,25 @@ def headers(source):
     return list(source["columns"].values())
 
 
+def share(header, source):
+    """How much of the source's headers `header` has, from 0 to 1."""
+    wanted = headers(source)
+    return sum(h in header for h in wanted) / len(wanted)
+
+
+def quoted(names):
+    return ", ".join(repr(n) for n in names)
+
+
 def closest(header, sources):
-    """The source with most of its headers in `header`, and those missing; "" when none has over half."""
-    def found(source):
-        wanted = headers(source)
-        return sum(h in header for h in wanted) / len(wanted)
-    name = max(sources, key=lambda s: found(sources[s]))
-    if found(sources[name]) <= 0.5:
-        return ""
-    missing = ", ".join(repr(h) for h in headers(sources[name]) if h not in header)
-    return f"; closest is {name}, which also needs {missing}"
+    """The sources with most of their headers in `header`, more than one on a tie; none at half or less."""
+    best = max(share(header, s) for s in sources.values())
+    return [name for name, s in sources.items() if share(header, s) == best] if best > 0.5 else []
+
+
+def lacks(header, names, sources):
+    return ", ".join(f"as {name} it lacks {quoted(h for h in headers(sources[name]) if h not in header)}"
+                       for name in names)
 
 
 def parse_row(kind, source, raw):

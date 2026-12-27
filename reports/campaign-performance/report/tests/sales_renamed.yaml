@@ -1,0 +1,103 @@
+# A renamed column in every sales export stops the run: a report would show no sales
+# and cut every campaign.
+mdblocks: 1
+given:
+  files:
+  - - file: crm.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Lead
+      - Created
+      - Campaign
+      - Stage
+      - Deal
+      rows:
+      - - L1
+        - '2026-11-25'
+        - Brand
+        - Won
+        - D1
+      error: null
+  - - file: google.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Day
+      - Campaign
+      - Cost
+      - Currency
+      rows:
+      - - '2026-11-28'
+        - Brand
+        - '100.00'
+        - USD
+      error: null
+  - - file: meta.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Start
+      - Campaign name
+      - Spent (EUR)
+      rows:
+      - - 28/11/2026
+        - Brand
+        - '10.00'
+      error: null
+  - - file: rates.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - date
+      - currency
+      - rate
+      rows:
+      - - '2026-11-01'
+        - EUR
+        - '1.10'
+      error: null
+  - - file: sales-1.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Order
+      - Deal
+      - Date
+      - Total
+      - Cost of goods
+      - Refund
+      - Currency
+      rows:
+      - - O1
+        - D1
+        - '2026-11-26'
+        - '200.00'
+        - '100.00'
+        - '0.00'
+        - USD
+      error: null
+  - - file: sales-2.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Order
+      - Deal
+      - Date
+      - Total
+      - Cost of goods
+      - Refund
+      - Currency
+      rows:
+      - - O2
+        - D1
+        - '2026-11-27'
+        - '50.00'
+        - '20.00'
+        - '0.00'
+        - USD
+      error: null
+  sources: '@sources.json'
+  client:
+    name: Test Co
+    currency: USD
+    target_cost_per_sale: '100.00'
+  previous: null
+params:
+  week_ending: '2026-11-28'
+expect_state: failed
+expect_error: harness_error

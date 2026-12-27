@@ -32,6 +32,9 @@ sale and margin after spend, and recommends:
   client's target, and margin after spend is above zero;
 - **hold** otherwise.
 
+It stops when no file has the headers of any spend source, any leads source or
+any sales source, and names the file that came closest with the header it lacks.
+
 Given last period's report, it works that period out again from today's files,
 so each changed recommendation says whether a corrected export or the new week
 changed it. Every row it can't use is listed under `review` with its file and

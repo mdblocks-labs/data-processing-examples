@@ -1,6 +1,6 @@
 # A file that couldn't be decoded, one whose headers match no source, one that matches
-# two, one short of a header, named with its closest source, and one with a mapped
-# header twice are listed and left out.
+# two, two short of a header, one of them as close to three sources, which are all
+# named, and one with a mapped header twice are listed and left out.
 mdblocks: 1
 given:
   files:
@@ -37,6 +37,11 @@ given:
       header: [Transaction, Posted, Value, Description]
       rows:
       - [T2, '2026-10-03', '9.00', DEPOSIT]
+      error: null
+  - - file: refs.csv
+      sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+      header: [Reference, Created, Amount, Currency, Payout, Paid]
+      rows: []
       error: null
   sources: '@sources.json'
   merchant:
@@ -113,6 +118,13 @@ expect:
       first: null
       last: null
       total: 0
+    - file: refs.csv
+      sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+      source: null
+      rows: 0
+      first: null
+      last: null
+      total: 0
     - file: renamed.csv
       sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
       source: null
@@ -137,9 +149,12 @@ expect:
     - file: notes.csv
       row: null
       problem: its headers match no source in sources.json; row 2 left out
+    - file: refs.csv
+      row: null
+      problem: its headers match no source in sources.json; as card_orders it lacks 'Charge', as card_refunds it lacks 'Refund', as card_fees it lacks 'Fee'
     - file: renamed.csv
       row: null
-      problem: its headers match no source in sources.json; closest is bank, which also needs 'Amount'; row 2 left out
+      problem: its headers match no source in sources.json; as bank it lacks 'Amount'; row 2 left out
     - file: two-amounts.csv
       row: null
       problem: has more than one 'Amount' column; row 2 left out
