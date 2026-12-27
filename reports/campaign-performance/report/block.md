@@ -34,6 +34,7 @@ sale and margin after spend, and recommends:
 
 It stops when no file has the headers of any spend source, any leads source or
 any sales source, and names the file that came closest with the header it lacks.
+It also stops when none of their rows can be read, and when no lead has a won stage.
 
 Given last period's report, it works that period out again from today's files,
 so each changed recommendation says whether a corrected export or the new week

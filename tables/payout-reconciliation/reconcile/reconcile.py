@@ -27,6 +27,8 @@ COLUMNS["bank"] = ("id", "date", "amount", "description")
 SETTINGS = {"orders": {"processor"}, "refunds": {"processor", "negate"}, "fees": {"processor", "negate"},
             "bank": set()}
 
+# Without a bank file, every payout would read as in transit.
+NEEDED = {"bank": "bank deposits"}
 # Statuses that leave a payout or a deposit open, to investigate.
 OPEN = {"amount differs", "no deposit", "ambiguous", "dates differ", "no payout"}
 
@@ -47,6 +49,7 @@ def run(files, sources, merchant, approvals):
     book = Book(merchant["currency"])
     for doc in sorted((doc for piece in files for doc in piece), key=lambda doc: doc["file"]):
         book.add_file(doc, sources)
+    book.check_kinds(sources)
     book.dedupe()
 
     payouts = book.payouts()
@@ -174,17 +177,29 @@ def parse_date(text, fmt):
         raise ValueError(f"bad date {text!r}; expected {fmt}") from None
 
 
+def headers(source):
+    return list(source["columns"].values())
+
+
+def share(header, source):
+    """How much of the source's headers `header` has, from 0 to 1."""
+    wanted = headers(source)
+    return sum(h in header for h in wanted) / len(wanted)
+
+
+def quoted(names):
+    return ", ".join(repr(n) for n in names)
+
+
 def closest(header, sources):
-    """The sources with most of their headers in `header` and those each lacks, more than one
-    on a tie; "" when none has over half."""
-    found = {name: sum(h in header for h in s["columns"].values()) / len(s["columns"])
-             for name, s in sources.items()}
-    best = max(found.values())
-    if best <= 0.5:
-        return ""
-    return "; " + ", ".join(
-        f"as {name} it lacks {', '.join(repr(h) for h in s['columns'].values() if h not in header)}"
-        for name, s in sources.items() if found[name] == best)
+    """The sources with most of their headers in `header`, more than one on a tie; none at half or less."""
+    best = max(share(header, s) for s in sources.values())
+    return [name for name, s in sources.items() if share(header, s) == best] if best > 0.5 else []
+
+
+def lacks(header, names, sources):
+    return ", ".join(f"as {name} it lacks {quoted(h for h in headers(sources[name]) if h not in header)}"
+                       for name in names)
 
 
 class Book:
@@ -196,6 +211,9 @@ class Book:
         self.files = []     # per file: {file, sha256, source}
         self.bank = []
         self.problems = []
+        self.matched = set()  # the sources whose headers some file has
+        self.kinds = set()  # and their kinds
+        self.headers = []   # (file, header) of each file that was read
 
     def problem(self, file, row, text):
         self.problems.append({"file": file, "row": row, "problem": text})
@@ -209,11 +227,16 @@ class Book:
             return
         header = [h.strip() for h in doc["header"]]
         matches = [s for s, src in sources.items() if all(h in header for h in src["columns"].values())]
+        self.matched.update(matches)
+        self.kinds |= {sources[s]["kind"] for s in matches}
+        self.headers.append((name, header))
         # Every data row of a file left out is named, so each source row is accounted for.
         last = len(doc["rows"]) + 1
         rows = "" if not doc["rows"] else "; row 2 left out" if last == 2 else f"; rows 2 to {last} left out"
         if len(matches) != 1:
-            self.problem(name, None, f"its headers match no source in sources.json{closest(header, sources)}{rows}" if not matches
+            near = closest(header, sources)
+            hint = f"; {lacks(header, near, sources)}" if near else ""
+            self.problem(name, None, f"its headers match no source in sources.json{hint}{rows}" if not matches
                          else f"its headers match {' and '.join(matches)}; make one source's headers differ{rows}")
             return
         source_name = matches[0]
@@ -239,6 +262,37 @@ class Book:
             row.update(file=name, row=number, source=source_name)
             rows.append(row)
             entry["parsed"].append(row)
+
+    def check_kinds(self, sources):
+        """Stops the run when no file has the headers of any source of a needed kind, and lists
+        any other source with no file."""
+        said = []
+        for kind, words in NEEDED.items():
+            if kind in self.kinds:
+                continue
+            of_kind = {name: src for name, src in sources.items() if src["kind"] == kind}
+            if not of_kind:
+                said.append(f"sources.json has no source of the kind {kind!r}, so there are no {words} to read.")
+                continue
+            file, header = max(self.headers, key=lambda f: max(share(f[1], s) for s in of_kind.values()),
+                               default=(None, []))
+            near = closest(header, of_kind)
+            if near:
+                used = {h for name in near for h in headers(of_kind[name])}
+                extra = quoted(h for h in header if h and h not in used)
+                said.append(f"No file has the columns for {words}. The closest is {file}: "
+                            f"{lacks(header, near, of_kind)}" + (f"; it has {extra} instead" if extra else "") + ".")
+            else:
+                said.append(f"No file has the columns for {words}, which are "
+                            + "; or ".join(quoted(headers(src)) for src in of_kind.values()) + ".")
+        if said:
+            unread = [f"{p['file']} was {p['problem']}." for p in self.problems if p["problem"].startswith("not read")]
+            raise ValueError(" ".join(said + unread) + " Add the file, rename the column in the export, or write "
+                             "the export's own header in sources.json, then run again.")
+        left_out = [f"{name} ({src['processor']} payouts leave out their {src['kind']})"
+                    for name, src in sources.items() if name not in self.matched]
+        if left_out:
+            self.problem(None, None, f"no file in the folder has the headers of {', '.join(left_out)}")
 
     def parse(self, source, raw):
         kind = source["kind"]

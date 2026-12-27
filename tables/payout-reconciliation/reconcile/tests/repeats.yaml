@@ -169,6 +169,9 @@ expect:
       last: '2026-10-01'
       total: -100
     review:
+    - file: null
+      row: null
+      problem: no file in the folder has the headers of card_fees (card payouts leave out their fees), market_orders (market payouts leave out their orders), market_refunds (market payouts leave out their refunds), market_fees (market payouts leave out their fees)
     - file: a/card.csv
       row: 2
       problem: card_orders ID ch1 is repeated in b/card.csv row 2, which is counted

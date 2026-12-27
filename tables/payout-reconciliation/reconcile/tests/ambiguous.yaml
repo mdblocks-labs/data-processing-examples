@@ -385,4 +385,7 @@ expect:
       first: '2026-10-01'
       last: '2026-10-03'
       total: 16000
-    review: []
+    review:
+    - file: null
+      row: null
+      problem: no file in the folder has the headers of card_refunds (card payouts leave out their refunds), card_fees (card payouts leave out their fees), market_refunds (market payouts leave out their refunds), market_fees (market payouts leave out their fees)

@@ -145,8 +145,10 @@ folder shows its last recorded approval from the dataset. A copy built with
 | Marketplace fees | Fee Reference, Fee Date, Fee Amount, Settlement ID, Settlement Date | 10/05/2026 |
 | Bank | Transaction ID, Posted Date, Amount, Description | 2026-10-05 |
 
-The `exceptions` output lists every deposit and payout still open. Read `review` in
-the `report` output too: an export left out is named there with the header it lacks.
+The run stops when no file has the bank's headers. The `exceptions` output lists
+every deposit and payout still open. Read `review` in the `report` output too: it
+names an export left out, with the header it lacks, and each kind of export the
+folder doesn't have. Without the refunds or the fees, payouts read as `amount differs`.
 
 To keep approvals, give each merchant its own project, since the dataset holds
 one merchant's approvals. In a new project's folder, get the workflow with its

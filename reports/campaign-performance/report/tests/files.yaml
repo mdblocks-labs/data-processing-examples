@@ -1,7 +1,7 @@
 # A file that couldn't be decoded, one whose headers match no source and one that
 # matches two are listed, a file short of one header with its closest source, and
-# one with a mapped header twice is left out. Meta has no file and the CRM no usable
-# row: both stale, and the report is still made.
+# one with a mapped header twice is left out. Meta has no file and the CRM no row:
+# both stale, and the report is still made.
 mdblocks: 1
 given:
   files:
@@ -41,8 +41,7 @@ given:
   - - file: crm.csv
       sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
       header: [Lead, Created, Campaign, Stage, Deal]
-      rows:
-      - [L1, bad, Brand, Won, D1]
+      rows: []
       error: null
   - - file: sales.csv
       sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
@@ -185,9 +184,6 @@ expect:
     - file: broken.csv
       row: null
       problem: 'not read: UnicodeDecodeError: invalid start byte'
-    - file: crm.csv
-      row: 2
-      problem: bad date 'bad'; expected %Y-%m-%d
     - file: notes.csv
       row: null
       problem: its headers match no source in sources.json
@@ -197,4 +193,4 @@ expect:
     - file: two-costs.csv
       row: null
       problem: has more than one 'Cost' column; left out
-    checksum: d7bd400d9e4ac3436b2cefe8d92fe584f0ba35544e582766616c4df36d58f56b
+    checksum: 7da0f171fee208534ed88f33bb368f1c18f5e7c87bad661597cd0e755d547014

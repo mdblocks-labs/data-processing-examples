@@ -104,9 +104,10 @@ mdb site build campaign-performance -o sites/2026-11-22
 | Rates | date, currency, rate | 2026-11-22 |
 
 A sale counts for a campaign when its deal is on a lead whose stage is
-`Closed Won`. The run stops when no file has the headers for ad spend, for leads
-or for sales, and says which header is missing. Read **Needs a look before sending**
-on the page before you use the figures: any other export left out is named there.
+`Closed Won`. The run stops and says why when no file has the headers for ad
+spend, for leads or for sales, when none of their rows can be read, or when no lead
+has a won stage. Read **Needs a look before sending** on the page before you use the
+figures: any other export or row left out is named there.
 
 Keep each report for next week, from the client's project:
 

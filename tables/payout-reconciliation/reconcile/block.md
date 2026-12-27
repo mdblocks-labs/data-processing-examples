@@ -38,6 +38,10 @@ by ID only.
 Every month the exports hold gets totals, open counts and an evidence
 checksum over its rows, their statuses, `merchant.json` and `sources.json`. A
 month is approved while a line in `approvals.csv` carries that checksum.
+
+It stops when no file has the headers of a bank source, and lists any other
+source with no file, since payouts leave out what it would add.
+
 `report` has everything; `summary` has only what the site shows. Every row it
 can't use is listed under `review` with its file and row. It uses only
 Python's standard library.

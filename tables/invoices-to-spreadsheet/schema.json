@@ -16,10 +16,12 @@
     },
     "due_date": {
       "pattern": "Due[ \\t]*Date[ \\t]*:?[ \\t]*(.+?)[ \\t]*$",
-      "type": "date"
+      "type": "date",
+      "required": true
     },
     "currency": {
-      "pattern": "Currency[ \\t]*:?[ \\t]*([A-Z]{3})\\b"
+      "pattern": "Currency[ \\t]*:?[ \\t]*([A-Z]{3})\\b",
+      "required": true
     },
     "subtotal": {
       "pattern": "^[ \\t]*Sub[ \\t]*total[ \\t]*:?[ \\t]*\\$?[ \\t]*([\\d.,]+)[ \\t]*$"

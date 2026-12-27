@@ -22,8 +22,8 @@ given:
       sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
       header: [Lead, Created, Campaign, Stage, Deal]
       rows:
-      - [L1, '2026-11-21', Brand, Open, '']
-      - [L2, '2026-11-30', Brand, Open, '']
+      - [L1, '2026-11-21', Brand, Won, '']
+      - [L2, '2026-11-30', Brand, Won, '']
       error: null
   - - file: sales.csv
       sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

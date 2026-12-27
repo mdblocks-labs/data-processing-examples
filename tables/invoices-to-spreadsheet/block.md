@@ -78,6 +78,10 @@ samples' labels work as they are: `Invoice No` or `Invoice Number`, `Invoice Dat
 table headed `Description`, quantity, unit price and amount, then `Subtotal`, `Tax:`
 and `Total`. Quantities must be whole numbers and amounts written as `1,250.00`.
 
+The vendor is the first line of the page, so check that column when your invoices have a
+heading above the name. An invoice with no due date or currency lands in `review`: take
+`required` off that field in `schema.json` if yours never have one.
+
 An invoice with other labels lands in `review` with what wasn't found. To read
 it, change the patterns in `schema.json`, which are regular expressions, or ask a
 coding agent to. A date written only in numbers, such as `12/05/2026`, lands there too, since

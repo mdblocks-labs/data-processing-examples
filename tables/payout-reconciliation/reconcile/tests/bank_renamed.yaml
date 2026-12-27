@@ -1,0 +1,43 @@
+# A renamed column in the only bank export stops the run: every payout would read as
+# in transit.
+mdblocks: 1
+given:
+  files:
+  - - file: card.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Charge
+      - Created
+      - Amount
+      - Currency
+      - Payout
+      - Paid
+      rows:
+      - - ch1
+        - '2026-10-01'
+        - '10.00'
+        - usd
+        - P1
+        - '2026-10-02'
+      error: null
+  - - file: bank.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Transaction
+      - Posted
+      - Amount
+      - Details
+      rows:
+      - - T1
+        - Pending
+        - '-4.00'
+        - CARD PURCHASE
+      error: null
+  sources: '@sources.json'
+  merchant:
+    name: Test Co
+    currency: USD
+    match_days: 3
+  approvals: null
+expect_state: failed
+expect_error: harness_error

@@ -1,0 +1,82 @@
+# Leads with no won stage stop the run: no sale would count, and every campaign would
+# read as a loss.
+mdblocks: 1
+given:
+  files:
+  - - file: crm.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Lead
+      - Created
+      - Campaign
+      - Stage
+      - Deal
+      rows:
+      - - L1
+        - '2026-11-25'
+        - Brand
+        - Customer
+        - D1
+      - - L2
+        - '2026-11-25'
+        - Brand
+        - Open
+        - ''
+      error: null
+  - - file: google.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Day
+      - Campaign
+      - Cost
+      - Currency
+      rows:
+      - - '2026-11-28'
+        - Brand
+        - '100.00'
+        - USD
+      error: null
+  - - file: meta.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Start
+      - Campaign name
+      - Spent (EUR)
+      rows:
+      - - 28/11/2026
+        - Brand
+        - '10.00'
+      error: null
+  - - file: rates.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - date
+      - currency
+      - rate
+      rows:
+      - - '2026-11-01'
+        - EUR
+        - '1.10'
+      error: null
+  - - file: sales.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header:
+      - Order
+      - Deal
+      - Date
+      - Revenue
+      - Cost of goods
+      - Refund
+      - Currency
+      rows: []
+      error: null
+  sources: '@sources.json'
+  client:
+    name: Test Co
+    currency: USD
+    target_cost_per_sale: '100.00'
+  previous: null
+params:
+  week_ending: '2026-11-28'
+expect_state: failed
+expect_error: harness_error

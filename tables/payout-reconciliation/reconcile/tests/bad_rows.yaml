@@ -137,6 +137,9 @@ expect:
       last: '2026-10-03'
       total: 125725
     review:
+    - file: null
+      row: null
+      problem: no file in the folder has the headers of card_refunds (card payouts leave out their refunds), card_fees (card payouts leave out their fees), market_orders (market payouts leave out their orders), market_refunds (market payouts leave out their refunds), market_fees (market payouts leave out their fees)
     - file: card.csv
       row: 3
       problem: bad date '2026-13-01'; expected %Y-%m-%d

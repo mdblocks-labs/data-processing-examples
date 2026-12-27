@@ -59,6 +59,7 @@ def run(files, sources, client, previous, week_ending):
         book.add_file(doc, sources)
     book.check_kinds(sources)
     book.dedupe()
+    book.check_rows(sources)
 
     current = book.period(end)
     comparison = None
@@ -194,13 +195,21 @@ def money(value):
     return str(value.quantize(CENT, rounding=ROUND_HALF_EVEN))
 
 
-def amount(text):
-    text = text.strip()
+class BadCell(ValueError):
+    """A cell that can't be read, with its column."""
+
+    def __init__(self, column, text):
+        super().__init__(text)
+        self.column = column
+
+
+def amount(raw, col):
+    text = raw[col].strip()
     if not AMOUNT.fullmatch(text):
-        raise ValueError(f"bad amount {text!r}")
+        raise BadCell(col, f"bad amount {text!r}")
     value = Decimal(text.replace(",", ""))
     if value >= MAX_AMOUNT:
-        raise ValueError(f"amount {text!r} is too large")
+        raise BadCell(col, f"amount {text!r} is too large")
     return value
 
 
@@ -215,7 +224,8 @@ class Book:
         self.problems = []
         self.rates = {}     # currency -> ([dates], [rates])
         self.kinds = set()  # the kinds whose headers some file has
-        self.unmatched = []  # (file, header) of each file that matches no source
+        self.headers = []   # (file, header) of each file that was read
+        self.unusable = {}  # kind -> where its first unusable row is, and why
         self._noted = set()
 
     def problem(self, file, row, text):
@@ -233,8 +243,7 @@ class Book:
         header = [h.strip() for h in doc["header"]]
         matches = [s for s, src in sources.items() if all(h in header for h in headers(src))]
         self.kinds |= {sources[s]["kind"] for s in matches}
-        if not matches:
-            self.unmatched.append((name, header))
+        self.headers.append((name, header))
         if len(matches) != 1:
             near = closest(header, sources)
             self.problem(name, None, "its headers match no source in sources.json"
@@ -247,6 +256,8 @@ class Book:
         twice = sorted({h for h in headers(source) if header.count(h) > 1})
         if twice:
             self.problem(name, None, f"has more than one {', '.join(repr(h) for h in twice)} column; left out")
+            if doc["rows"]:
+                self.unusable.setdefault(source["kind"], f"{name} has more than one {quoted(twice)} column")
             return
         index = {h: header.index(h) for h in headers(source)}
         rows = self.rows.setdefault(source_name, [])
@@ -255,13 +266,17 @@ class Book:
             if not any(c.strip() for c in cells):
                 continue
             if len(cells) != len(header):
-                self.problem(name, number, f"has {len(cells)} cells; the header has {len(header)}")
+                text = f"has {len(cells)} cells; the header has {len(header)}"
+                self.problem(name, number, text)
+                self.unusable.setdefault(source["kind"], f"{name} row {number} {text}")
                 continue
             raw = {col: cells[index[h]] for col, h in source["columns"].items()}
             try:
                 row = parse_row(source["kind"], source, raw)
-            except ValueError as exc:
+            except BadCell as exc:
                 self.problem(name, number, str(exc))
+                self.unusable.setdefault(
+                    source["kind"], f"{name} row {number}, column {source['columns'][exc.column]!r}: {exc}")
                 continue
             row.update(file=name, row=number, source=source_name)
             rows.append(row)
@@ -277,7 +292,7 @@ class Book:
             if not of_kind:
                 said.append(f"sources.json has no source of the kind {kind!r}, so there are no {words} to read.")
                 continue
-            file, header = max(self.unmatched, key=lambda f: max(share(f[1], s) for s in of_kind.values()),
+            file, header = max(self.headers, key=lambda f: max(share(f[1], s) for s in of_kind.values()),
                                default=(None, []))
             near = closest(header, of_kind)
             if near:
@@ -292,6 +307,20 @@ class Book:
             unread = [f"{p['file']} was {p['problem']}." for p in self.problems if p["problem"].startswith("not read")]
             raise ValueError(" ".join(said + unread) + " Add the file, rename the column in the export, or write "
                              "the export's own header in sources.json, then run again.")
+
+    def check_rows(self, sources):
+        """Stops the run when a needed kind has rows and none can be read, or has leads and none is won."""
+        said = [f"No row of {words} could be read. The first problem: {self.unusable[kind]}."
+                for kind, words in NEEDED.items() if kind in self.unusable and not self.of_kind(kind)]
+        if said:
+            raise ValueError(" ".join(said) + " Correct the export, or the source's columns and date_format in "
+                             "sources.json, then run again.")
+        leads = self.of_kind("leads")
+        if leads and not any(lead["won"] for lead in leads):
+            won = sorted({w for src in sources.values() for w in src.get("won", [])})
+            raise ValueError(f"No lead has a won stage, so no sale would count. sources.json takes {quoted(won)} as won; "
+                             f"the leads have {quoted(sorted({lead['stage'] for lead in leads}))}. Write the won "
+                             "stages under won in sources.json, then run again.")
 
     def dedupe(self):
         """A key found in several files of a source counts from the file whose path sorts
@@ -481,37 +510,38 @@ def parse_row(kind, source, raw):
         try:
             row["date"] = datetime.strptime(text, source["date_format"]).date().isoformat()
         except ValueError:
-            raise ValueError(f"bad date {text!r}; expected {source['date_format']}") from None
+            raise BadCell("date", f"bad date {text!r}; expected {source['date_format']}") from None
     if kind in MONEY_KINDS or kind == "rates":
         currency = (raw["currency"] if "currency" in raw else source["currency"]).strip().upper()
         if not CURRENCY.fullmatch(currency):
-            raise ValueError(f"bad currency {currency!r}")
+            raise BadCell("currency", f"bad currency {currency!r}")
         row["currency"] = currency
     if kind == "spend":
         row["campaign"] = raw["campaign"].strip()
         if not row["campaign"]:
-            raise ValueError("no campaign")
-        row["spend"] = amount(raw["spend"])
+            raise BadCell("campaign", "no campaign")
+        row["spend"] = amount(raw, "spend")
     elif kind == "leads":
         row["lead"] = raw["lead"].strip()
         if not row["lead"]:
-            raise ValueError("no lead id")
+            raise BadCell("lead", "no lead id")
         row["campaign"] = raw["campaign"].strip()
         row["deal"] = raw["deal"].strip()
-        row["won"] = raw["stage"].strip() in source["won"]
+        row["stage"] = raw["stage"].strip()
+        row["won"] = row["stage"] in source["won"]
     elif kind == "sales":
         row["order"] = raw["order"].strip()
         if not row["order"]:
-            raise ValueError("no order id")
+            raise BadCell("order", "no order id")
         row["deal"] = raw["deal"].strip()
         for col in ("revenue", "cost", "refund"):
-            row[col] = amount(raw[col])
+            row[col] = amount(raw, col)
         if row["refund"] > row["revenue"]:
-            raise ValueError(f"refund {raw['refund'].strip()} is more than the revenue {raw['revenue'].strip()}")
+            raise BadCell("refund", f"refund {raw['refund'].strip()} is more than the revenue {raw['revenue'].strip()}")
     else:
-        row["rate"] = amount(raw["rate"])
+        row["rate"] = amount(raw, "rate")
         if not row["rate"]:
-            raise ValueError("rate is zero")
+            raise BadCell("rate", "rate is zero")
     return row
 
 
