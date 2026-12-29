@@ -4,10 +4,10 @@ period-1,Retargeting - Cart,446.18,21,21.25,1044.82,scale,
 period-1,Search - Brand,1158.67,17,68.16,388.33,scale,
 period-1,Search - Tents,2456.96,11,223.36,-1180.96,cut,
 period-1,Shopping - Boots,1738.02,18,96.56,905.98,scale,
-period-2,Prospecting - Spring,991.64,9,110.18,862.36,scale,new week
-period-2,Retargeting - Cart,431.65,22,19.62,1130.35,scale,
-period-2,Search - Brand,1162.00,17,68.35,385.00,scale,
-period-2,Search - Tents,2464.00,13,189.54,-956.00,cut,
-period-2,Shopping - Boots,1743.00,17,102.53,-579.00,cut,corrected export
+default,Prospecting - Spring,991.64,9,110.18,862.36,scale,new week
+default,Retargeting - Cart,431.65,22,19.62,1130.35,scale,
+default,Search - Brand,1162.00,17,68.35,385.00,scale,
+default,Search - Tents,2464.00,13,189.54,-956.00,cut,
+default,Shopping - Boots,1743.00,17,102.53,-579.00,cut,corrected export
 second-client,Search - Emergency,1163.20,14,83.09,446.80,scale,
 second-client,Search - Implants,3101.86,3,1033.95,1308.14,hold,

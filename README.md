@@ -14,7 +14,7 @@ You need [mdBlocks](https://mdblocks.com) 0.1.22 or later. From the repository r
 
 ```sh
 mdb run tables/invoices-to-spreadsheet --preset tables/invoices-to-spreadsheet/presets/samples.yaml
-mdb run reports/campaign-performance --preset reports/campaign-performance/presets/period-1.yaml
+mdb run reports/campaign-performance --preset reports/campaign-performance/presets/default.yaml
 mdb run tables/payout-reconciliation --preset tables/payout-reconciliation/presets/default.yaml
 ```
 

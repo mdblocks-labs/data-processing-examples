@@ -58,11 +58,12 @@ report.report -> @out.report
 ## Try it
 
 ```sh
+mdb run reports/campaign-performance --preset reports/campaign-performance/presets/default.yaml
 mdb run reports/campaign-performance --preset reports/campaign-performance/presets/period-1.yaml
-mdb run reports/campaign-performance --preset reports/campaign-performance/presets/period-2.yaml
 ```
 
-The samples are invented exports for Alder & Pine Outfitters over two weeks. In period 2 the folder holds period 1's report, a new week of
+The samples are invented exports for Alder & Pine Outfitters over two weeks. `period-1` is the
+first week's report. The folder `default` reads holds that report, a new week of
 exports and a corrected sales export from three weeks back: one refund grew,
 and Shopping - Boots moves from scale to cut. `presets/second-client.yaml` runs a
 second client whose report is in euros.
