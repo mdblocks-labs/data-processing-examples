@@ -1,0 +1,26 @@
+# When the bank's dates are all in another format the run stops: every payout would read
+# as in transit. A row that isn't posted yet beside them doesn't make the export readable.
+mdblocks: 1
+given:
+  files:
+  - - file: card.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header: [Charge, Created, Amount, Currency, Payout, Paid]
+      rows:
+      - [ch1, '2026-10-01', '10.00', usd, P1, '2026-10-02']
+      error: null
+  - - file: bank.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header: [Transaction, Posted, Amount, Description]
+      rows:
+      - [T1, Pending, '-4.00', CARD PURCHASE]
+      - [T2, Oct 3, '10.00', CARD PROCESSOR TRANSFER P1]
+      error: null
+  sources: '@sources.json'
+  merchant:
+    name: Test Co
+    currency: USD
+    match_days: 3
+  approvals: null
+expect_state: failed
+expect_error: harness_error

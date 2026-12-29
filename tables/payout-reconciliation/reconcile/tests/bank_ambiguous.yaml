@@ -1,0 +1,26 @@
+# The only bank export matches two bank sources, so no row of it is used and the run stops.
+mdblocks: 1
+given:
+  files:
+  - - file: bank.csv
+      sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+      header: [Transaction, Posted, Amount, Description]
+      rows:
+      - [T1, '2026-10-03', '10.00', CARD PROCESSOR TRANSFER P1]
+      error: null
+  sources:
+    bank:
+      kind: bank
+      columns: {id: Transaction, date: Posted, amount: Amount, description: Description}
+      date_format: '%Y-%m-%d'
+    savings:
+      kind: bank
+      columns: {id: Transaction, date: Posted, amount: Amount, description: Description}
+      date_format: '%Y-%m-%d'
+  merchant:
+    name: Test Co
+    currency: USD
+    match_days: 3
+  approvals: null
+expect_state: failed
+expect_error: harness_error
