@@ -50,6 +50,7 @@ def run(files, sources, merchant, approvals):
     for doc in sorted((doc for piece in files for doc in piece), key=lambda doc: doc["file"]):
         book.add_file(doc, sources)
     book.check_kinds(sources)
+    book.check_rows()
     book.dedupe()
 
     payouts = book.payouts()
@@ -214,6 +215,7 @@ class Book:
         self.matched = set()  # the sources whose headers some file has
         self.kinds = set()  # and their kinds
         self.headers = []   # (file, header) of each file that was read
+        self.unusable = {}  # kind -> its first unusable file or row, and why
 
     def problem(self, file, row, text):
         self.problems.append({"file": file, "row": row, "problem": text})
@@ -238,6 +240,8 @@ class Book:
             hint = f"; {lacks(header, near, sources)}" if near else ""
             self.problem(name, None, f"its headers match no source in sources.json{hint}{rows}" if not matches
                          else f"its headers match {' and '.join(matches)}; make one source's headers differ{rows}")
+            for match in matches if doc["rows"] else []:
+                self.unusable.setdefault(sources[match]["kind"], f"{name} has the headers of {' and '.join(matches)}")
             return
         source_name = matches[0]
         source = sources[source_name]
@@ -245,6 +249,8 @@ class Book:
         twice = sorted({h for h in source["columns"].values() if header.count(h) > 1})
         if twice:
             self.problem(name, None, f"has more than one {', '.join(repr(h) for h in twice)} column{rows or '; left out'}")
+            if doc["rows"]:
+                self.unusable.setdefault(source["kind"], f"{name} has more than one {quoted(twice)} column")
             return
         index = {col: header.index(h) for col, h in source["columns"].items()}
         rows = self.rows.setdefault(source_name, [])
@@ -252,12 +258,18 @@ class Book:
             if not any(c.strip() for c in cells):
                 continue
             if len(cells) != len(header):
-                self.problem(name, number, f"has {len(cells)} cells; the header has {len(header)}")
+                text = f"has {len(cells)} cells; the header has {len(header)}"
+                self.problem(name, number, text)
+                self.unusable.setdefault(source["kind"], f"{name} row {number} {text}")
                 continue
+            raw = {col: cells[i] for col, i in index.items()}
             try:
-                row = self.parse(source, {col: cells[i] for col, i in index.items()})
+                row = self.parse(source, raw)
             except ValueError as exc:
                 self.problem(name, number, str(exc))
+                # A bank row dated with a word, such as Pending, isn't posted yet: it was read.
+                if source["kind"] != "bank" or re.search(r"\d", raw["date"]) or not re.search(r"\w", raw["date"]):
+                    self.unusable.setdefault(source["kind"], f"{name} row {number}: {exc}")
                 continue
             row.update(file=name, row=number, source=source_name)
             rows.append(row)
@@ -293,6 +305,15 @@ class Book:
                     for name, src in sources.items() if name not in self.matched and src["kind"] != "bank"]
         if left_out:
             self.problem(None, None, f"no file in the folder has the headers of {', '.join(left_out)}")
+
+    def check_rows(self):
+        """Stops the run when a needed kind has rows and none can be read."""
+        said = [f"No row of {words} could be read. The first problem: {self.unusable[kind]}."
+                for kind, words in NEEDED.items() if kind in self.unusable
+                and not any(row["kind"] == kind for rows in self.rows.values() for row in rows)]
+        if said:
+            raise ValueError(" ".join(said) + " Correct the export, or the source's columns and date_format in "
+                             "sources.json, then run again.")
 
     def parse(self, source, raw):
         kind = source["kind"]
